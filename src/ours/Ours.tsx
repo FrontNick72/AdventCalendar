@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import rawContent from '../../content/advent.json';
 import { letterTitle, parseContent } from '../content/model';
 import { Music } from '../components/Music';
@@ -34,7 +34,6 @@ function reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)'
 
 export default function Ours() {
   const [scene, setScene] = useState<Scene>('door');
-  const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(0);
   const [marks, setMarks] = useState(loadMarks);
   const [saveError, setSaveError] = useState(false);
@@ -45,9 +44,9 @@ export default function Ours() {
     return () => { document.removeEventListener('visibilitychange', hidden); sounds.close(); };
   }, [sounds]);
   const heading = useRef<HTMLHeadingElement>(null);
-  const startX = useRef<number | null>(null);
+  const display = useRef<HTMLDivElement>(null);
+  const shelfPosition = useRef(0);
   const letter = letters[selected];
-  const pages = Math.ceil(letters.length / 2);
   const bun = (i: number) => art + 'bun-' + Number(letters[i].id.slice(-2)) + '.webp';
 
   useEffect(() => {
@@ -68,7 +67,9 @@ export default function Ours() {
     try { localStorage.setItem(key, JSON.stringify(marks)); } catch { setSaveError(true); }
   }, [marks]);
 
-  function turn(delta: number) { setPage(previous => Math.min(pages-1, Math.max(0, previous+delta))); }
+  useLayoutEffect(() => {
+    if (scene === 'case' && display.current) display.current.scrollTop = shelfPosition.current;
+  }, [scene]);
   const inShop = scene === 'counter' || scene === 'enter';
   const shelves = scene === 'case';
   const reading = scene === 'letter';
@@ -83,21 +84,28 @@ export default function Ours() {
       {scene === 'door' && <button className="ours-hot door-hot" onClick={()=>{void sounds.play('bell');setScene('enter');}}><span>Открыть дверь</span></button>}
       {scene === 'counter' && <>
         <p className="ours-bubble">Даша, какую тебе оставить?</p>
-        <button className="ours-hot counter-hot" onClick={()=>setScene('case')}><span>Посмотреть витрину</span></button>
+        <button className="ours-hot counter-hot" onClick={()=>{shelfPosition.current = 0; setScene('case');}}><span>Посмотреть витрину</span></button>
       </>}
-      {shelves && <div className="ours-display" onTouchStart={e=>{startX.current=e.touches[0].clientX;}} onTouchEnd={e=>{
-        if(startX.current !== null){const dx=e.changedTouches[0].clientX-startX.current;if(Math.abs(dx)>55)turn(dx<0?1:-1);} startX.current=null;
-      }}>
-        <button className="ours-back" onClick={()=>setScene('counter')}>‹ К пекарям</button>
-        <div className="ours-tray" key={page}>
-          {letters.slice(page*2,page*2+2).map((item,slot)=><button key={item.id} className="ours-choice" onClick={()=>{setSelected(page*2+slot);
+      {shelves && <div className="ours-display">
+        <header className="ours-case-header">
+          <button className="ours-back" onClick={()=>setScene('counter')}>‹ К пекарям</button>
+          <span>Витрина Ours</span>
+        </header>
+        <div className="ours-case-scroll" ref={display}>
+          <div className="ours-tray">
+            {letters.map((item, index) => <button key={item.id} className="ours-choice" onClick={() => {
+              shelfPosition.current = display.current?.scrollTop ?? 0;
+              setSelected(index);
               void sounds.play('cream', reduced() ? 0 : 1.54);
-              setScene('reveal');}}>
-            <img src={bun(page*2+slot)} alt=""/>
-            <span className="ours-placard">{letterTitle(item)}{marks[item.id] && <small>{marks[item.id] === 'unwrapped' ? 'Распаковано' : 'Прочитано'}</small>}</span>
-          </button>)}
+              setScene('reveal');
+            }}>
+              <img src={bun(index)} alt=""/>
+              <span className="ours-placard">{letterTitle(item)}
+                {marks[item.id] && <small>{marks[item.id] === 'unwrapped' ? 'Распаковано' : 'Прочитано'}</small>}
+              </span>
+            </button>)}
+          </div>
         </div>
-        <nav className="ours-pager" aria-label="Полки витрины"><button disabled={page===0} aria-label="Предыдущая полка" onClick={()=>turn(-1)}>‹</button><span aria-live="polite">Полка {page+1} из {pages}</span><button disabled={page===pages-1} aria-label="Следующая полка" onClick={()=>turn(1)}>›</button></nav>
       </div>}
       {sequence && <div className="ours-sequence">
         <div className="ours-macro"><img src={bun(selected)} alt=""/><div className="ours-forceps"/><i className="ours-bead"/></div>
