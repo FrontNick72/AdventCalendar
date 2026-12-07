@@ -64,7 +64,7 @@ test('invalid rooms and foreign or incomplete saves are rejected', () => {
   assert.throws(() => parseProgress(JSON.stringify(createProgress(['letter-01'])), ids));
 });
 
-test('former 15-letter saves and backups retain finds and reading after the last hiding place is retired', async () => {
+test('retiring letter 15 preserves complete, partial and previously migrated saves and backups', async () => {
   const { exportProgress, importProgress } = await import('../src/state/transfer.ts');
   const oldIds = [...ids, 'letter-15'];
   let legacy = progressReducer(createProgress(oldIds), { type: 'intro' });
@@ -75,24 +75,40 @@ test('former 15-letter saves and backups retain finds and reading after the last
   }
   legacy = progressReducer(legacy, { type: 'open', letterId: ids[0], at });
   legacy = progressReducer(legacy, { type: 'unwrap', letterId: ids[0], at });
+  legacy = progressReducer(legacy, { type: 'open', letterId: 'letter-15', at });
   const raw = JSON.stringify(legacy);
   const converted = parseProgress(raw, ids);
   assert.equal(converted.currentScene, 'study');
   assert.equal(foundCount(converted), 14);
   assert(isComplete(converted));
-  assert.deepEqual(converted.letters[ids[0]], legacy.letters[ids[0]]);
+  for (const id of ids) assert.deepEqual(converted.letters[id], legacy.letters[id]);
   assert(!Object.hasOwn(converted.letters, 'letter-15'));
   assert(!converted.revealedIds.includes('letter-15'));
   assert.deepEqual(importProgress(exportProgress(legacy), ids).progress, converted);
+  assert.deepEqual(parseProgress(JSON.stringify(converted), ids), converted);
   const storage: StorageLike = { getItem: () => raw, setItem: () => {}, removeItem: () => {} };
+  assert.equal(restoreProgress(ids, storage).status, 'ok');
   assert.deepEqual(restoreProgress(ids, storage).progress, converted);
+
   const partial = createProgress(oldIds);
-  partial.revealedIds = ['letter-15', ids[0]];
+  partial.revealedIds = ['letter-15', ids[0], ids[1]];
   partial.letters['letter-15'].foundAt = at;
+  partial.letters[ids[0]].foundAt = at;
   const migratedPartial = parseProgress(JSON.stringify(partial), ids);
-  assert.equal(foundCount(migratedPartial), 0);
-  assert.deepEqual(migratedPartial.revealedIds, [ids[0]]);
+  assert.equal(foundCount(migratedPartial), 1);
+  assert.deepEqual(migratedPartial.revealedIds, [ids[0], ids[1]]);
   assert.equal(isComplete(migratedPartial), false);
+  assert.deepEqual(importProgress(exportProgress(partial), ids).progress, migratedPartial);
+
+  // The former upgrade could leave 14 completed letters and a new hidden letter.
+  const upgraded = structuredClone(legacy);
+  upgraded.letters['letter-15'] = { foundAt: null, openedAt: null, unwrappedAt: null };
+  upgraded.revealedIds = upgraded.revealedIds.filter((id) => id !== 'letter-15');
+  assert.deepEqual(importProgress(exportProgress(upgraded), ids).progress, converted);
+
   legacy.letters['letter-15'].foundAt = 'broken';
   assert.throws(() => parseProgress(JSON.stringify(legacy), ids));
+  partial.letters[ids[0]].openedAt = at;
+  assert.throws(() => parseProgress(JSON.stringify(partial), ids));
+  assert.throws(() => parseProgress(JSON.stringify({ ...createProgress(ids), letters: { ...createProgress(ids).letters, 'letter-16': {} } }), ids));
 });

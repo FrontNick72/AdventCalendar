@@ -1,7 +1,7 @@
 import { createProgress, type Progress } from './progress';
 import { isSceneId } from '../scenes/house';
 
-// Keep this existing key so previously saved progress survives the 14-letter release.
+// Keep this existing key so previously saved progress survives content updates.
 // Never read or overwrite the old one-letter demo save.
 export const STORAGE_KEY = 'dasha-winter:house-15:v2';
 export type StorageStatus = 'ok' | 'unavailable' | 'invalid';
@@ -24,6 +24,8 @@ function timestamp(value: unknown): value is string | null {
 
 export function parseProgress(raw: string, ids: string[]): Progress {
   const value: unknown = JSON.parse(raw);
+  const previousIds = ids.filter((id) => id !== 'letter-15');
+  const expandedCalendar = ids.length === 15 && previousIds.length === 14;
   // Validate the complete former save before removing the retired hiding place.
   if (ids.length === 14 && !ids.includes('letter-15') && record(value) && record(value.letters) &&
       Object.keys(value.letters).length === 15 && Object.hasOwn(value.letters, 'letter-15')) {
@@ -50,8 +52,14 @@ export function parseProgress(raw: string, ids: string[]): Progress {
     // Event presence defines the sequence; a device's clock can change between visits.
     result.letters[id] = { foundAt: letter.foundAt, openedAt: letter.openedAt, unwrappedAt: letter.unwrappedAt };
   }
+  // A completed 14-letter calendar may already contain reading/unwrap marks.
+  // Keep them valid across reloads while the newly added letter is still hidden.
+  const completedPreviousCalendar = expandedCalendar &&
+    previousIds.every((id) => result.letters[id].foundAt !== null) &&
+    result.letters['letter-15'].openedAt === null;
   if (Object.values(result.letters).some((letter) => letter.openedAt) &&
-      !Object.values(result.letters).every((letter) => letter.foundAt)) throw new Error('Письмо открыто до завершения поиска.');
+      !Object.values(result.letters).every((letter) => letter.foundAt) &&
+      !completedPreviousCalendar) throw new Error('Письмо открыто до завершения поиска.');
   return result;
 }
 

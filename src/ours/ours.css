@@ -1,0 +1,71 @@
+.ours-world{min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#755447,#302531 75%);color:#472825}
+.ours-screen{container-type:size;position:relative;isolation:isolate;width:min(100%,520px);height:100svh;max-height:1050px;overflow:hidden;background:#e8c1ad;box-shadow:0 0 90px #130e2280}
+.ours-scenery,.ours-street,.ours-doorleaf,.ours-doorway,.ours-display,.ours-sequence,.ours-reading,.ours-impact,.ours-cream{position:absolute;inset:0}
+.ours-scenery{background:url('/assets/ours/counter.webp') center 20% / cover no-repeat}
+/* Keep the door, dog and hinge mask in one illustration coordinate system. */
+.ours-street{
+  inset:auto;
+  left:50%;
+  top:61%;
+  translate:-50% -61%;
+  width:max(100cqw,calc(100cqh * 437 / 1300));
+  aspect-ratio:437 / 1300;
+}
+.ours-street,.ours-doorleaf{background:url('/assets/ours/door.webp') center / cover no-repeat}
+.ours-doorway{background:#3e2522;opacity:0;clip-path:polygon(24% 31%,89% 31%,89% 80%,24% 80%)}
+.ours-doorleaf{clip-path:polygon(24% 31%,89% 31%,89% 80%,24% 80%);transform-origin:24% 55%}
+.ours-enter .ours-doorway{opacity:1}.ours-enter .ours-doorleaf{animation:swing-door .7s both}.ours-enter .ours-street{transform-origin:57% 55%;animation:step-inside .84s both}
+@keyframes swing-door{to{transform:perspective(380px) rotateY(76deg)}}@keyframes step-inside{65%{opacity:1}to{transform:scale(1.7);opacity:0}}
+.ours-hot{position:absolute;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+.ours-hot span,.ours-back,.ours-pager,.ours-wrap{background:#fff5e3;color:#4a2a27;border:1.5px solid #5e3734;border-radius:24px;padding:10px 19px;font:600 16px/1.3 Georgia,serif;box-shadow:0 3px 0 #53343260}
+.door-hot{inset:25% 7% 0 12%;padding-bottom:max(12px,env(safe-area-inset-bottom))}.counter-hot{inset:60% 0 5%}
+.ours-bubble{position:absolute;top:max(3%,env(safe-area-inset-top));left:3%;max-width:56%;margin:0;background:white;border:2px solid #442f36;border-radius:52% 47% 50% 36%;padding:20px 27px 24px;font:italic 600 clamp(21px,5.8vw,28px)/1.15 Georgia,serif;text-align:center;transform:rotate(-4deg);animation:bubble-in .3s ease-out}
+.ours-bubble:after{content:'';position:absolute;bottom:-11px;left:34%;width:17px;height:20px;transform:skew(19deg) rotate(18deg);background:white;border-right:2px solid #442f36;clip-path:polygon(0 0,100% 0,100% 100%)}
+@keyframes bubble-in{from{opacity:0;translate:0 8px}}
+.ours-screen .music-controls{position:absolute;inset: max(12px,env(safe-area-inset-top)) 12px auto auto;z-index:5}
+.ours-screen .music-toggle{background:#fff4deed;color:#553b35;border:1px solid #5d443c}
+.ours-display{background:linear-gradient(180deg,#56413e55,#dcb18b66 44%,#8d574ad9 85%);display:flex;flex-direction:column;justify-content:center;animation:approach-case .4s ease-out}
+.ours-case .ours-scenery,.ours-sequence{filter:none}
+.ours-case .ours-scenery{transform:scale(1.65);transform-origin:50% 85%;filter:blur(3px)}
+@keyframes approach-case{from{opacity:0;transform:translateY(22px)}}
+.ours-back{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));z-index:2;font-size:15px;min-height:44px}
+.ours-tray{display:flex;align-items:flex-end;position:relative;justify-content:center;padding:35px 10px 22px;background:linear-gradient(165deg,#fff1ce,#f3c79c 65%,#f9d6ad);border-top:5px solid #ffe6c3;border-bottom:12px ridge #ac7566;box-shadow:0 10px 26px #432b3388;animation:bubble-in .25s ease-out}
+.ours-choice{border:0;background:none;width:50%;display:grid;grid-template-rows:auto 100px;justify-items:center;align-items:end;padding:2px 3px 0}
+.ours-choice img{width:100%;max-height:29svh;object-fit:contain;filter:drop-shadow(0 7px 3px #8f584948)}
+.ours-placard{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;margin:8px 2px 0;width:95%;padding:5px 7px;background:linear-gradient(120deg,#fff9e9,#ffe8c9);box-shadow:2px 3px 0 #946656;border:1px solid #74493d;font:italic 600 clamp(15px,4.2vw,21px)/1.12 Georgia,serif;transform:rotate(-2deg)}
+.ours-choice:nth-child(even) .ours-placard{transform:rotate(2deg)}
+.ours-placard:after{content:'';position:absolute;bottom:-6px;left:30%;width:40%;height:7px;background:linear-gradient(#b68345,#f7d58d,#8c5a35);border:1px solid #925c39}
+.ours-placard small{font:12px system-ui;margin-top:3px;color:#664331}
+.ours-pager{align-self:center;display:flex;align-items:center;gap:12px;margin:32px 0 0;padding:0 4px;font-size:15px}.ours-pager button{border:0;background:none;font-size:29px;width:44px;height:44px}.ours-pager button:disabled{opacity:.3}
+.ours-sequence{background:repeating-conic-gradient(from 13deg at 50% 52%,#efb7ab 0deg 1deg,#ffd4bd 2deg 14deg);overflow:hidden}
+.ours-macro{position:absolute;top:29%;left:5%;width:90%;height:44%;display:grid;place-items:center}
+.ours-macro img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 9px 5px #663d3555);animation:squeeze 1.75s both}
+@keyframes squeeze{0%{transform:scale(.88)}24%,81%{transform:scale(.91,1.08)}92%{transform:scale(1.1,.94)}100%{transform:scale(1)}}
+.ours-forceps{position:absolute;left:-9%;width:40%;top:38%;height:21%;transform:rotate(12deg);animation:tong-in .45s both}
+.ours-forceps:before,.ours-forceps:after{content:'';position:absolute;width:100%;height:15%;border-radius:20% 38% 50% 10%;background:linear-gradient(#f1e4dc,#9a8b8b,#e0cec4);border:1px solid #48373c;transform:rotate(11deg)}
+.ours-forceps:after{bottom:0;transform:rotate(-15deg)}
+@keyframes tong-in{from{translate:-60% -4px}to{translate:0 0}}
+.ours-bead,.ours-jet{position:absolute;background:radial-gradient(ellipse at 38% 30%,white 3%,#fff5d6 23%,#ffd698 80%);border:1px solid #a87a57;border-radius:50%}
+.ours-bead{top:48%;left:48%;width:7%;aspect-ratio:1;animation:bead-in .52s both}
+@keyframes bead-in{0%,55%{scale:0}100%{scale:1}}
+.ours-wink{position:absolute;top:12%;left:0;width:100%;height:auto;clip-path:polygon(0 44%,100% 0,100% 100%,0 100%);animation:wink-cut 1.70s both}
+@keyframes wink-cut{0%,22%{opacity:0;transform:translateX(-22%)}30%,93%{opacity:1;transform:none}100%{opacity:0;transform:translateX(6%)}}
+.ours-jet{left:49%;top:51%;width:14px;height:26px;transform-origin:45% 3%;animation:launch 1.35s .55s both}
+@keyframes launch{0%,73%{transform:rotate(-21deg) scale(0)}82%{transform:rotate(-21deg) scale(.8,2)}93%{transform:rotate(-21deg) scale(4,11)}100%{transform:rotate(-21deg) scale(12,21);opacity:0}}
+.ours-impact{inset:8% -4%;animation:impact 1.78s .55s both;filter:drop-shadow(0 5px 4px #a2706066)}
+@keyframes impact{0%,67%{transform:scale(.01);opacity:0}69%{opacity:1}80%{transform:scale(1.12,.96)}92%{transform:scale(.98,1.02)}100%{transform:none}}
+.ours-cream{width:100%;height:100%;pointer-events:none}
+.ours-letter .ours-impact,.ours-letter .ours-wink,.ours-letter .ours-forceps,.ours-letter .ours-jet,.ours-letter .ours-bead{display:none}
+.ours-reading{overflow:auto;display:flex;flex-direction:column;align-items:center;padding:80px 8px max(26px,env(safe-area-inset-bottom));gap:14px}
+.ours-message{position:relative;width:100%;min-height:57%;margin-block:auto 0;display:grid;align-items:center;flex:none;filter:drop-shadow(0 6px 3px #79544950)}
+.ours-copy{position:relative;padding:13% 12%;font:400 clamp(18px,4.8vw,23px)/1.45 'Lora',Georgia,serif;animation:bubble-in .35s ease-out}
+.ours-copy p{margin:0 0 .85em}.ours-copy p:last-child{margin-bottom:0}.ours-signature{font-style:italic}.ours-package{font-size:.84em;border-top:1px solid #c59c78;padding-top:10px}
+.ours-wrap{margin-bottom:auto;flex:none}.ours-save{position:absolute;bottom:0;background:#fff2df;padding:5px}
+@media(min-width:650px){.ours-screen{width:min(490px,56svh);min-width:320px}}
+@media(max-height:500px){.ours-tray{padding-top:4px;padding-bottom:9px}.ours-choice{grid-template-rows:auto 60px}.ours-pager{margin-top:7px}.ours-screen{max-width:640px}}
+@media(prefers-reduced-motion:reduce){.ours-screen *,.ours-screen *:before,.ours-screen *:after{animation-duration:.01ms!important;transition:none!important}}
+.ours-reveal .ours-reading{overflow:hidden;pointer-events:none}
+.ours-reveal .ours-reading button,.ours-reveal .ours-copy{visibility:hidden}
+.ours-reveal .ours-message{animation:impact 1.78s .55s both}
+.ours-letter .ours-copy{animation:ink-in .48s ease-out both}
+@keyframes ink-in{from{opacity:0;clip-path:inset(0 0 95%)}to{opacity:1;clip-path:inset(0)}}
